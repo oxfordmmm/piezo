@@ -1213,7 +1213,7 @@ def process_indel_variants(
     row = rules.loc[
         rules_mutation_type_vector
         & rules_position_vector
-        & (rules.MUTATION.str.contains("indel"))
+        & (rules.MUTATION.str.endswith("indel"))
     ]
     # any indel at a specific position in the CDS or PROM (e.g. rpoB@1300_indel
     #   or rpoB@-15_indel)
@@ -1225,7 +1225,8 @@ def process_indel_variants(
         row = rules.loc[
             rules_mutation_type_vector
             & rules_position_vector
-            & (rules.MUTATION.str.contains(indel_type))
+            # Has to be endswith, otherwise rpoB@1300_del_acgt would match rpoB@1300_del_a
+            & (rules.MUTATION.str.endswith(indel_type))
         ]
         # any insertion (or deletion) at a specific position in the CDS or PROM
         #   (e.g. rpoB@1300_ins or rpoB@-15_del)
@@ -1257,13 +1258,13 @@ def process_indel_variants(
         # a frameshifting mutation at a specific position in the CDS (e.g. rpoB@100_fs)
         row_prediction(row, predictions, 8, minor)
 
-    # PRIORITY=9: an insertion of a specified series of nucleotides at a position in
+    # PRIORITY=9: an indel of a specified series of nucleotides at a position in
     #   the CDS or PROM (e.g. rpoB@1300_ins_ca)
-    if indel_type == "ins" and indel_length is not None and indel_bases is not None:
+    if indel_type in ["ins", "del"] and indel_length is not None and indel_bases is not None:
         row = rules.loc[
             rules_mutation_type_vector
             & rules_position_vector
-            & (rules.MUTATION == str(position) + "_ins_" + indel_bases)
+            & (rules.MUTATION == str(position) + "_" + indel_type + "_" + indel_bases)
         ]
         # an insertion of a specified series of nucleotides at a position in the CDS or
         #   PROM (e.g. rpoB@1300_ins_ca)
