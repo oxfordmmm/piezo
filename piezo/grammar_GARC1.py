@@ -1260,7 +1260,11 @@ def process_indel_variants(
 
     # PRIORITY=9: an indel of a specified series of nucleotides at a position in
     #   the CDS or PROM (e.g. rpoB@1300_ins_ca)
-    if indel_type in ["ins", "del"] and indel_length is not None and indel_bases is not None:
+    if (
+        indel_type in ["ins", "del"]
+        and indel_length is not None
+        and indel_bases is not None
+    ):
         row = rules.loc[
             rules_mutation_type_vector
             & rules_position_vector
