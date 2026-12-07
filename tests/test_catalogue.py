@@ -398,7 +398,9 @@ def test_multi(test_catalogue):
 
     # A specific S rule should return an S prediction, even if one of the components hits a general rule
     assert test_catalogue.predict("M1@L203L&M1@a610g") == {"DRUG_A": "S"}
-    assert test_catalogue.predict("M1@L203L&M1@a610g", show_evidence=True) == {"DRUG_A": ("S", {"row": 61})}
+    assert test_catalogue.predict("M1@L203L&M1@a610g", show_evidence=True) == {
+        "DRUG_A": ("S", {"row": 61})
+    }
 
 
 @pytest.mark.parametrize(
