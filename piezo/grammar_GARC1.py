@@ -668,7 +668,7 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
     # Get the multi rules
     multi_rules = catalogue.rules[catalogue.rules["MUTATION_TYPE"] == "MULTI"]
 
-    drugs = {drug: ("S", "{}") for drug in catalogue.drugs}
+    drugs = {drug: ("S", "") for drug in catalogue.drugs}
     for _, rule in multi_rules.iterrows():
         drug = rule["DRUG"]
         if epi_drugs[drug][1] != "":
@@ -676,7 +676,7 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
             continue
         if match_multi(rule, sorted_mutation, catalogue) and values.index(
             rule["PREDICTION"]
-        ) < values.index(drugs[drug][0]):
+        ) <= values.index(drugs[drug][0]):
             # The prediction is closer to the start of the values list, so should
             #   take priority
             # Check for minor populations first though
@@ -714,9 +714,9 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
         # For whatever reason, this appeases mypy
         return {key: value for key, value in to_return.items()}
 
-    if len([key for key in drugs if drugs[key][0] != "S"]) > 0:
+    if len([key for key in drugs if drugs[key][1] != ""]) > 0:
         # At least one multi hit
-        return {drug: drugs[drug] for drug in drugs if drugs[drug][0] != "S"}
+        return {drug: drugs[drug] for drug in drugs if drugs[drug][1] != ""}
 
     # Nothing predicted, so try each individual mutation
     predictions = {}
