@@ -668,7 +668,7 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
     # Get the multi rules
     multi_rules = catalogue.rules[catalogue.rules["MUTATION_TYPE"] == "MULTI"]
 
-    drugs = {drug: ("S", "{}") for drug in catalogue.drugs}
+    drugs = {drug: ("S", "") for drug in catalogue.drugs}
     for _, rule in multi_rules.iterrows():
         drug = rule["DRUG"]
         if epi_drugs[drug][1] != "":
@@ -676,7 +676,7 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
             continue
         if match_multi(rule, sorted_mutation, catalogue) and values.index(
             rule["PREDICTION"]
-        ) < values.index(drugs[drug][0]):
+        ) <= values.index(drugs[drug][0]):
             # The prediction is closer to the start of the values list, so should
             #   take priority
             # Check for minor populations first though
@@ -714,9 +714,9 @@ def predict_multi(catalogue: Catalogue, gene_mutation: str) -> dict[str, tuple] 
         # For whatever reason, this appeases mypy
         return {key: value for key, value in to_return.items()}
 
-    if len([key for key in drugs if drugs[key][0] != "S"]) > 0:
+    if len([key for key in drugs if drugs[key][1] != ""]) > 0:
         # At least one multi hit
-        return {drug: drugs[drug] for drug in drugs if drugs[drug][0] != "S"}
+        return {drug: drugs[drug] for drug in drugs if drugs[drug][1] != ""}
 
     # Nothing predicted, so try each individual mutation
     predictions = {}
@@ -1213,7 +1213,7 @@ def process_indel_variants(
     row = rules.loc[
         rules_mutation_type_vector
         & rules_position_vector
-        & (rules.MUTATION.str.contains("indel"))
+        & (rules.MUTATION.str.endswith("indel"))
     ]
     # any indel at a specific position in the CDS or PROM (e.g. rpoB@1300_indel
     #   or rpoB@-15_indel)
@@ -1225,7 +1225,8 @@ def process_indel_variants(
         row = rules.loc[
             rules_mutation_type_vector
             & rules_position_vector
-            & (rules.MUTATION.str.contains(indel_type))
+            # Has to be endswith, otherwise rpoB@1300_del_acgt would match rpoB@1300_del_a
+            & (rules.MUTATION.str.endswith(indel_type))
         ]
         # any insertion (or deletion) at a specific position in the CDS or PROM
         #   (e.g. rpoB@1300_ins or rpoB@-15_del)
@@ -1257,13 +1258,17 @@ def process_indel_variants(
         # a frameshifting mutation at a specific position in the CDS (e.g. rpoB@100_fs)
         row_prediction(row, predictions, 8, minor)
 
-    # PRIORITY=9: an insertion of a specified series of nucleotides at a position in
+    # PRIORITY=9: an indel of a specified series of nucleotides at a position in
     #   the CDS or PROM (e.g. rpoB@1300_ins_ca)
-    if indel_type == "ins" and indel_length is not None and indel_bases is not None:
+    if (
+        indel_type in ["ins", "del"]
+        and indel_length is not None
+        and indel_bases is not None
+    ):
         row = rules.loc[
             rules_mutation_type_vector
             & rules_position_vector
-            & (rules.MUTATION == str(position) + "_ins_" + indel_bases)
+            & (rules.MUTATION == str(position) + "_" + indel_type + "_" + indel_bases)
         ]
         # an insertion of a specified series of nucleotides at a position in the CDS or
         #   PROM (e.g. rpoB@1300_ins_ca)

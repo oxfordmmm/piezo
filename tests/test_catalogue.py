@@ -47,7 +47,7 @@ def test_catalogue__init__(test_catalogue, genes, gene_lookup):
 
     assert test_catalogue.catalogue.grammar == "GARC1"
 
-    assert test_catalogue.catalogue.number_rows == 60
+    assert test_catalogue.catalogue.number_rows == 62
 
     assert test_catalogue.catalogue.drugs == ["DRUG_A", "DRUG_B"]
 
@@ -338,6 +338,11 @@ def test_catalogue_prediction_indels(test_catalogue):
     assert test_catalogue.predict("M2@300_del_65") == {"DRUG_A": "U", "DRUG_B": "R"}
     assert test_catalogue.predict("M2@300_ins_acctt") == {"DRUG_A": "U", "DRUG_B": "R"}
 
+    # Specific deletion hits the rule for DRUG_A
+    assert test_catalogue.predict("M1@12_del_g") == {"DRUG_A": "R", "DRUG_B": "U"}
+    # Longer deletion at this position does not hit the rule for DRUG_A
+    assert test_catalogue.predict("M1@12_del_gct") == {"DRUG_A": "U", "DRUG_B": "U"}
+
     # badly formed INDELs
     with pytest.raises(ValueError):
         assert test_catalogue.predict("M2@300_indel_5") == {
@@ -389,6 +394,12 @@ def test_multi(test_catalogue):
     assert test_catalogue.predict("M2@142_del&M2@M1L", show_evidence=True) == {
         "DRUG_A": ("R", {"row": 45}),
         "DRUG_B": ("S", {"row": 47}),
+    }
+
+    # A specific S rule should return an S prediction, even if one of the components hits a general rule
+    assert test_catalogue.predict("M1@L203L&M1@a610g") == {"DRUG_A": "S"}
+    assert test_catalogue.predict("M1@L203L&M1@a610g", show_evidence=True) == {
+        "DRUG_A": ("S", {"row": 61})
     }
 
 
