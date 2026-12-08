@@ -528,14 +528,18 @@ def predict(
             if ":" in gene_mutation:
                 result[compound] = (
                     "S",
-                    ujson.dumps({"reporting_rule": "minor allele, no matching rule found"}),
+                    ujson.dumps(
+                        {"reporting_rule": "minor allele, no matching rule found"}
+                    ),
                 )
             elif mutation_type == "SNP" and after in ["X", "x"]:
                 # Null call with no specific row matches, so return S
                 # as it doesn't make sense to match defaults for a null call
                 result[compound] = (
                     "S",
-                    ujson.dumps({"reporting_rule": "null call, no matching rule found"}),
+                    ujson.dumps(
+                        {"reporting_rule": "null call, no matching rule found"}
+                    ),
                 )
             else:
                 raise ValueError(
