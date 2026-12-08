@@ -108,8 +108,8 @@ def test_catalogue_prediction_snps(test_catalogue):
     # If a null doesn't hit a specific rule, it shouldn't hit defaults of U
     assert test_catalogue.predict("M1@A12X") == {"DRUG_A": "S", "DRUG_B": "S"}
     assert test_catalogue.predict("M1@A12X", show_evidence=True) == {
-        "DRUG_A": ("S", {"reporting_rule": "null call, no matching rule found"}),
-        "DRUG_B": ("S", {"reporting_rule": "null call, no matching rule found"}),
+        "DRUG_A": ("S", '{"reporting_rule":"null call, no matching rule found"}'),
+        "DRUG_B": ("S", '{"reporting_rule":"null call, no matching rule found"}'),
     }
 
     # check hitting a wildtype row
