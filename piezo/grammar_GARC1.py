@@ -528,14 +528,18 @@ def predict(
             if ":" in gene_mutation:
                 result[compound] = (
                     "S",
-                    {"reporting_rule": "minor allele, no matching rule found"},
+                    ujson.dumps(
+                        {"reporting_rule": "minor allele, no matching rule found"}
+                    ),
                 )
             elif mutation_type == "SNP" and after in ["X", "x"]:
                 # Null call with no specific row matches, so return S
                 # as it doesn't make sense to match defaults for a null call
                 result[compound] = (
                     "S",
-                    {"reporting_rule": "null call, no matching rule found"},
+                    ujson.dumps(
+                        {"reporting_rule": "null call, no matching rule found"}
+                    ),
                 )
             else:
                 raise ValueError(
@@ -799,9 +803,12 @@ def match_multi(rule: pandas.Series, mutation: str, catalogue: Catalogue) -> boo
                 # pred == "S":
                 # No results so not matched
                 return False
-
             # Pull out the multi-rule index this hit from the evidence
             pred_ev = ujson.loads(pred["na"][1])
+
+            if pred_ev.get("reporting_rule") is not None:
+                # Default S rules for minor/null calls, so not a match
+                return False
 
             rule_idx = int(pred_ev["Rule hit"])
             r.drop([rule_idx], inplace=True)
